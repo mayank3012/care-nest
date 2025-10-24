@@ -1,0 +1,40 @@
+.input-wrapper {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: var(--spacing-md);
+  width: 100%;
+
+  .input-label {
+    display: flex;
+    flex-direction: column;
+    font-size: var(--text-sm);
+    color: var(--text-primary);
+  }
+
+  .input-field {
+    font-size: var(--text-sm);
+    padding: var(--spacing-sm);
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background-color: var(--bg-main);
+    transition: border-color 0.2s ease;
+    width: 100%;
+    margin-top: var(--spacing-xs);
+    color: var(--text-primary);
+
+    &:focus {
+      outline: none;
+      border-color: var(--primary-color);
+    }
+
+    &.has-error {
+      border-color: var(--error);
+    }
+  }
+
+  .input-error {
+    color: var(--error);
+    font-size: var(--text-sm);
+    margin-top: var(--spacing-xs);
+  }
+}

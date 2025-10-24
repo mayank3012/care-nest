@@ -1,0 +1,207 @@
+// prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  senior
+  caregiver
+  doctor
+  admin
+}
+
+enum Gender {
+  male
+  female
+  other
+}
+
+enum AlertType {
+  medication
+  appointment
+  cognitive
+  system
+}
+
+enum Frequency {
+  daily
+  weekly
+  custom
+}
+
+enum RiskLevel {
+  low
+  medium
+  high
+}
+
+enum ApointmentStatus {
+  scheduled
+  completed
+  missed
+}
+
+model Users {
+  userId              Int                 @id @default(autoincrement())
+  name                String
+  email               String              @unique
+  mobile              String?
+  role                Role                @default(senior)
+  dateOfBirth         DateTime?
+  gender              Gender?
+  address             String?
+  emergencyContact    String?
+  currentMedications  String?
+  medicalHistory      String?             // brief text field if needed
+  allergies           String?
+  isProfileCompleted  Boolean             @default(false)
+
+  // Relations
+  caregiverId         Int?
+  caregiver           Users?              @relation("CaregiverToSenior", fields: [caregiverId], references: [userId])
+  seniors             Users[]             @relation("CaregiverToSenior")
+
+  moods               MoodLogs[]
+  games               GamesPlayed[]
+  quizzes             QuizzesTaken[]
+  medicineReminders   MedicineReminders[]
+  appointments        Appointments[]
+  medicalHistories    MedicalHistory[]
+  alerts              Alerts[]
+  predictions         MLPredictions[]
+
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+}
+
+model MoodLogs {
+  logId         Int      @id @default(autoincrement())
+  logDate       DateTime @default(now())
+  moodLevel     Int
+  feedback      String?
+  sleepHours    Float?   // existing column
+  sleepMinutes  Int?     // optional new column
+  userId        Int
+  user          Users    @relation(fields: [userId], references: [userId])
+
+  createdAt     DateTime @default(now())
+}
+
+model MedicineReminders {
+  id             Int       @id @default(autoincrement())
+  medicineName   String
+  dosage         String
+  isDaily        Boolean   @default(true)   // true = every day, false = selective days
+  daysOfWeek     Json?                      // e.g. ["Mon", "Wed", "Fri"]
+  dosesPerDay    Int
+  doseTimes      Json                       // e.g. ["08:00", "14:00", "20:00"]
+  startDate      DateTime
+  endDate        DateTime?
+  notes          String?
+  isActive       Boolean   @default(true)
+  userId         Int
+  user           Users     @relation(fields: [userId], references: [userId])
+
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+model GamesPlayed {
+  gameId       Int      @id @default(autoincrement())
+  userId       Int
+  user         Users    @relation(fields: [userId], references: [userId])
+  score        Int
+  durationSec  Int
+  gameType     String
+  playedAt     DateTime @default(now())
+
+  createdAt    DateTime @default(now())
+}
+
+model Appointments {
+  id              Int       @id @default(autoincrement())
+  type            String    // Test / Doctor / Checkup
+  name            String    // Hospital / Doctor / Pathology
+  appointmentDate DateTime
+  address         String?
+  description     String?
+  reminderTime    DateTime?
+  userId          Int
+  user            Users     @relation(fields: [userId], references: [userId])
+  status          ApointmentStatus? @default(scheduled)
+
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model QuizzesTaken {
+  quizId       Int      @id @default(autoincrement())
+  takenAt      DateTime @default(now())
+  totalScore   Int
+  createdAt    DateTime @default(now())
+  userId       Int
+  user         Users    @relation(fields: [userId], references: [userId])
+  answers      QuizAnswers[]
+}
+
+model QuizQuestions {
+  questionId    Int      @id @default(autoincrement())
+  questionText  String
+  options       Json
+  correctAnswer String
+  answers       QuizAnswers[]
+}
+
+model QuizAnswers {
+  answerId       Int           @id @default(autoincrement())
+  isCorrect      Boolean
+  selectedAnswer String
+  questionId     Int
+  quizId         Int
+  question       QuizQuestions @relation(fields: [questionId], references: [questionId])
+  quiz           QuizzesTaken  @relation(fields: [quizId], references: [quizId])
+}
+
+model MedicalHistory {
+  historyId      Int                 @id @default(autoincrement())
+  conditionName  String
+  notes          String?
+  diagnosisDate  DateTime?
+  createdAt      DateTime            @default(now())
+  userId         Int
+  user           Users               @relation(fields: [userId], references: [userId])
+  documents      MedicalDocuments[]
+}
+
+model MedicalDocuments {
+  documentId   Int            @id @default(autoincrement())
+  filePath     String
+  uploadedAt   DateTime       @default(now())
+  historyId    Int
+  history      MedicalHistory @relation(fields: [historyId], references: [historyId])
+}
+
+model Alerts {
+  alertId     Int       @id @default(autoincrement())
+  type        AlertType
+  message     String
+  seen        Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  userId      Int
+  user        Users     @relation(fields: [userId], references: [userId])
+}
+
+model MLPredictions {
+  predictionId Int       @id @default(autoincrement())
+  riskLevel    RiskLevel
+  riskScore    Float
+  createdAt    DateTime  @default(now())
+  userId       Int
+  user         Users     @relation(fields: [userId], references: [userId])
+}

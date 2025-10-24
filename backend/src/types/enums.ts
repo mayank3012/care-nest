@@ -1,0 +1,1 @@
+export type AppointmentStatusEnum = 'missed' | 'completed' | 'scheduled'; 
