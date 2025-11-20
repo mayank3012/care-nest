@@ -1,17 +1,5 @@
 import { Card } from "./ui/card";
-import { 
-  Calendar, 
-  Pill, 
-  FileText, 
-  Activity, 
-  Phone, 
-  User, 
-  MapPin,
-  Heart,
-  Clock,
-  Shield,
-  Gamepad2
-} from "lucide-react";
+import { Calendar, Pill, Gamepad2, LayoutDashboardIcon } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 interface FunctionalityButtonProps {
@@ -44,6 +32,12 @@ const FunctionalityGrid = () => {
   const navigate = useNavigate();
   const functionalities = [
     {
+      icon: <LayoutDashboardIcon className="w-6 h-6" />,
+      title: "Dashboard",
+      subtitle: "Quick look of your Activities",
+      onClick: () => navigate("/dashboard")
+    },
+    {
       icon: <Calendar className="w-6 h-6" />,
       title: "Appointments",
       subtitle: "Schedule & manage",
@@ -55,11 +49,6 @@ const FunctionalityGrid = () => {
       subtitle: "Track & reminders",
       onClick: () => navigate("/medications")
     },
-    // {
-    //   icon: <FileText className="w-6 h-6" />,
-    //   title: "Medical Records",
-    //   subtitle: "View & download"
-    // },
     // {
     //   icon: <Activity className="w-6 h-6" />,
     //   title: "Health Metrics",

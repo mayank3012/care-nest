@@ -4,7 +4,6 @@ import type { ToastActionElement, ToastProps } from "../components/ui/toast";
 
 const TOAST_LIMIT = 1;
 const TOAST_REMOVE_DELAY = 5000; // 5 seconds
-const SWIPE_THRESHOLD = 50;
 
 type ToasterToast = ToastProps & {
   id: string;

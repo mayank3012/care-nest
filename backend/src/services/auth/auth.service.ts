@@ -24,23 +24,23 @@ export class AuthService {
     otpStore.set(sessionId, { email, otp, expiry });
     console.log(`OTP for ${email}: ${otp} (session: ${sessionId})`);
     // --- Send Email ---
-    const transporter = nodemailer.createTransport({
-      host: 'smtp.gmail.com',
-      port: 587,
-      secure: false,
-      auth: {
-        user: process.env.MAIL_USER,
-        pass: process.env.MAIL_PASS,
-      },
-    });
+    // const transporter = nodemailer.createTransport({
+    //   host: 'smtp.gmail.com',
+    //   port: 587,
+    //   secure: false,
+    //   auth: {
+    //     user: process.env.MAIL_USER,
+    //     pass: process.env.MAIL_PASS,
+    //   },
+    // });
 
-    await transporter.sendMail({
-      from: `"Auth Service" <${process.env.MAIL_USER}>`,
-      to: email,
-      subject: 'Your OTP Code',
-      text: `Your OTP code is ${otp}. It is valid for 10 minutes.`,
-      html: SignInEmail.replace('{{OTP_CODE}}', otp).replace('{{email}}', email),
-    });
+    // await transporter.sendMail({
+    //   from: `"Auth Service" <${process.env.MAIL_USER}>`,
+    //   to: email,
+    //   subject: 'Your OTP Code',
+    //   text: `Your OTP code is ${otp}. It is valid for 10 minutes.`,
+    //   html: SignInEmail.replace('{{OTP_CODE}}', otp).replace('{{email}}', email),
+    // });
 
     return {
       sessionId,

@@ -14,7 +14,7 @@ export class MoodLogsController {
         return await this.moodLogsService.createMoodLog(userId, moodLogDto);
     }
 
-    @Get()
+    @Get("list")
     async getUserMoodLogs(@Req() req) {
         const userId = req.user.sub;
         return await this.moodLogsService.getUserMoodLogs(userId);

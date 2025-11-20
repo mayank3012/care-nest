@@ -15,6 +15,9 @@ import { cn } from "../../lib/utils";
 import { BackButton } from "../../components/shared/BackButton";
 import { callApi } from "../../services/genericApi";
 import { API_ENDPOINTS } from "../../config/config";
+import { useContext } from "react";
+import { UserContext } from "../../context/user.context";
+import type { Appointment } from "../../types/appointments";
 
 const appointmentBookingSchema = z.object({
   appointmentType: z.enum(["test", "doctor", "checkup"], {
@@ -33,6 +36,7 @@ type AppointmentBookingForm = z.infer<typeof appointmentBookingSchema>;
 const AppointmentBookingFormPage = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const addAppointmentToUser = useContext(UserContext)?.addAppointmentToUser;
 
   const form = useForm<AppointmentBookingForm>({
     resolver: zodResolver(appointmentBookingSchema),
@@ -76,10 +80,13 @@ const AppointmentBookingFormPage = () => {
     };
 
     try {
-      await callApi<any>(API_ENDPOINTS.appointments.addAppointment, 'POST', structuredData,{
+      debugger;
+      const res = await callApi<Appointment>(API_ENDPOINTS.appointments.addAppointment, 'POST', structuredData,{
         withCredentials: true
       });
-
+      if(addAppointmentToUser){
+        addAppointmentToUser(res)
+      }
       toast({
         title: "Appointment Booked",
         description: "Your appointment has been scheduled successfully.",

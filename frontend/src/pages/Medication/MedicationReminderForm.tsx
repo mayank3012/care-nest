@@ -5,6 +5,8 @@ import { z } from "zod";
 import { format } from "date-fns";
 import { Clock } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { useContext } from "react";
+import { UserContext } from "../../context/user.context";
 
 import { Button } from "../../components/ui/button";
 import { Card } from "../../components/ui/card";
@@ -17,6 +19,8 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { useToast } from "../../hooks/use-toast";
 import { cn } from "../../lib/utils";
 import { BackButton } from "../../components/shared/BackButton";
+import { callApi } from "../../services/genericApi";
+import { API_ENDPOINTS } from "../../config/config";
 
 const weekdays = [
   { id: "monday", label: "Monday" },
@@ -45,6 +49,7 @@ type MedicineReminderForm = z.infer<typeof medicineReminderSchema>;
 const MedicineReminderFormPage = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const userCtx = useContext(UserContext);
   const [doseTimes, setDoseTimes] = useState<string[]>([""]);
 
   const form = useForm<MedicineReminderForm>({
@@ -86,9 +91,8 @@ const MedicineReminderFormPage = () => {
     form.setValue("doseTimes", newDoseTimes);
   };
 
-  const onSubmit = (data: MedicineReminderForm) => {
+  const onSubmit = async (data: MedicineReminderForm) => {
     const structuredData = {
-      id: Date.now().toString(),
       medicineName: data.medicineName,
       dosage: data.dosage,
       schedule: {
@@ -97,23 +101,36 @@ const MedicineReminderFormPage = () => {
         dosesPerDay: data.dosesPerDay,
         times: data.doseTimes,
       },
-      duration: {
-        startDate: data.startDate.toISOString(),
-        endDate: data.endDate?.toISOString(),
-      },
+      startDate: data.startDate.toISOString(),
+      endDate: data.endDate?.toISOString(),
       notes: data.notes,
-      createdAt: new Date().toISOString(),
+      isActive: true,
     };
 
-    console.log("Medicine Reminder Data:", JSON.stringify(structuredData, null, 2));
-    
-    toast({
-      title: "Medicine Reminder Created",
-      description: "Your medication reminder has been saved successfully.",
-    });
+    try {
+        const resp = await callApi<any>(API_ENDPOINTS.medicineReminder.addMedicineReminder, "POST" , structuredData, {
+        withCredentials: true
+      });
 
-    // Here you would save to your backend/database
-    navigate("/");
+      toast({
+        title: 'Medicine Reminder Created',
+        description: 'Your medication reminder has been saved successfully.',
+      });
+
+        // add to user context if provider exposed helper and API returned the created object
+        if (resp && resp.id && userCtx?.addMedicineToUser) {
+          userCtx.addMedicineToUser(resp);
+        }
+
+      navigate('/medications');
+    } catch (err: any) {
+      console.error('Create medicine reminder failed', err);
+      toast({
+        title: 'Error',
+        description: err?.response?.data?.message || 'Failed to create medicine reminder',
+        variant: 'destructive',
+      });
+    }
   };
 
   return (

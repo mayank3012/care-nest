@@ -1,7 +1,7 @@
 import React, { useContext, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Input } from '../../components/Input';
 import { Button } from '../../components/Button';
-import { GoogleIcon } from '../../components/Button/GoogleIcon';
 import { APP_NAME, APP_DESCRIPTION } from '../../constants/app';
 import { callApi } from '../../services/genericApi';
 import type { User } from '../../types/user';
@@ -15,6 +15,7 @@ export const LoginPage: React.FC = () => {
   const [error, setError] = useState('');
 
   const {setUserDetails} = useContext(UserContext) || {};
+  const navigate = useNavigate();
   const [sessionId, setSessionId] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
@@ -58,7 +59,14 @@ export const LoginPage: React.FC = () => {
         setError('');
         const _user : User = response.data;
         setUserDetails && setUserDetails({_user});
-        window.location.href ='/home';
+        // navigate based on role and profile completion
+        if (!_user.isProfileCompleted) {
+          navigate('/completeProfile');
+        } else if (_user.role === 'caregiver') {
+          navigate('/caregiver');
+        } else {
+          navigate('/home');
+        }
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to verify OTP');

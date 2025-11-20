@@ -4,6 +4,7 @@ import type { User } from "../../types/user";
 import { callApi } from '../../services/genericApi';
 import { useNavigate } from "react-router-dom";
 import { API_ENDPOINTS } from "../../config/config";
+import type { Appointment } from "../../types/appointments";
 
 export const UserProvider = ({ children }: { children: ReactNode }) => {
     const [user, setUser] = useState<User | null>(null);
@@ -15,7 +16,6 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         (async () => {
             try {
                 const res = await callApi<{ user: User }>(API_ENDPOINTS.user.profile, 'GET', undefined, { withCredentials: true });
-                ;
                 if (res && res.user) {
                     console.log("User fetched:", res.user);
                     setUser(res.user); // depends on your API shape
@@ -23,7 +23,12 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
                         navigate("/completeProfile");
                     }
                     if (res.user.isProfileCompleted && (location.pathname == '/' || location.pathname == '/completeProfile')) {
-                        navigate("/Home");
+                        // route based on role
+                        if (res.user.role === 'caregiver') {
+                            navigate('/caregiver');
+                        } else {
+                            navigate('/home');
+                        }
                     }
                 }
                 else {
@@ -52,9 +57,48 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         await callApi<any>(API_ENDPOINTS.auth.logout, 'POST',{},{});
         setUser(null);
     }
+    const addAppointmentToUser = (appointment: Appointment) => {
+        if (user) {
+            setUser({...user, appointments: [...user.appointments, appointment] });
+        }
+    };
+
+    const setMoodLog = (userMood: any) => {
+        if (user) {
+            setUser({...user, moods: [...user.moods, userMood], isMoodLogged: true });
+        }
+    }
+
+    const addMedicineToUser = (medicine: any) => {
+        if (user) {
+            const existing = (user.medicineReminders || []);
+            setUser({ ...user, medicineReminders: [...existing, medicine] });
+        }
+    };
+
+    const removeMedicineFromUser = (medicineId: string) => {
+        if (user) {
+            setUser({ ...user, medicineReminders: (user.medicineReminders || []).filter((m: any) => String(m.id) !== String(medicineId)) });
+        }
+    };
+
+    const updateMedicineInUser = (medicineId: string, patch: Partial<any>) => {
+        if (user) {
+            setUser({
+                ...user,
+                medicineReminders: (user.medicineReminders || []).map((m: any) => (String(m.id) === String(medicineId) ? { ...m, ...patch } : m)),
+            });
+        }
+    };
+
+    const removeAppointmentFromUser = (appointmentId: string) => {
+        if (user) {
+            setUser({...user, appointments: user.appointments.filter(app => app.id !== appointmentId) });
+        }
+    };
 
     return (
-        <UserContext.Provider value={{ user, setUserDetails, setLogout, loading }}>
+        <UserContext.Provider value={{ user, setUserDetails, setLogout, addAppointmentToUser, removeAppointmentFromUser, setMoodLog, loading, addMedicineToUser, removeMedicineFromUser, updateMedicineInUser }}>
             {children}
         </UserContext.Provider>
     )

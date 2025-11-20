@@ -1,11 +1,28 @@
-import { useContext } from "react";
-import { useLocation } from "react-router-dom"; // if using react-router
+import { useContext, useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom"; // if using react-router
 import { UserContext } from "../../context/user.context";
+import { Bell } from 'lucide-react';
+import { callApi } from '../../services/genericApi';
+import { API_ENDPOINTS } from '../../config/config';
 type Props = { children: React.ReactNode };
 
 const Layout = ({ children }: Props) => {
-    const {loading, setLogout} = useContext(UserContext) || {};
+        const {loading, setLogout, user} = useContext(UserContext) || {};
     const location = useLocation();
+        const navigate = useNavigate();
+        const [unread, setUnread] = useState(0);
+
+        useEffect(() => {
+            (async () => {
+                try {
+                    const alerts = await callApi<any[]>(API_ENDPOINTS.alerts.get, 'GET', undefined, { withCredentials: true });
+                    const unreadCount = (alerts || []).filter(a => !a.seen).length;
+                    setUnread(unreadCount);
+                } catch (e) {
+                    // ignore
+                }
+            })();
+        }, [location.pathname]);
 
     const noLayoutPages = ['/', '/completeProfile'];
 
@@ -25,11 +42,20 @@ const Layout = ({ children }: Props) => {
                     {/* Top Navbar */}
                     <header className="bg-gradient-to-br from-medical-blue to-secondary text-white p-4 flex justify-between items-center">
                         <h1 className="text-lg font-bold">CareNest</h1>
-                        <div className="flex items-center gap-4">
-                        <button className="bg-white text-blue-600 px-3 py-1 rounded-md shadow">
-                            <span onClick={handleLogout} className="cursor-pointer">Logout</span>
-                        </button>
-                        </div>
+                                                                        <div className="flex items-center gap-4">
+                                                                        {user?.role === 'caregiver' ? (
+                                                                            <button onClick={() => navigate('/caregiver')} className="text-white px-3 py-1 rounded-md">Caregiver</button>
+                                                                        ) : null}
+                                                                        <button title="Notifications" onClick={() => navigate('/notifications')} className="relative">
+                                                                            <Bell className="w-6 h-6 text-white" />
+                                                                            {unread > 0 && (
+                                                                                <span className="absolute -top-1 -right-2 bg-red-500 text-white text-xs rounded-full px-1">{unread}</span>
+                                                                            )}
+                                                                        </button>
+                                                                        <button className="bg-white text-blue-600 px-3 py-1 rounded-md shadow">
+                                                                                <span onClick={handleLogout} className="cursor-pointer">Logout</span>
+                                                                        </button>
+                                                                        </div>
                     </header>
 
                     {/* Main Content */}

@@ -14,6 +14,19 @@ export const API_ENDPOINTS = {
   user: {
     profile: 'api/users/me',
     update: 'api/users/update',
+    requestCaregiver: 'api/users/request-caregiver',
+    getById: 'api/users'
+  },
+
+  alerts: {
+    get: 'api/alerts',
+    markSeen: (id: number) => `api/alerts/${id}/seen`
+  },
+
+  caregiverRequests: {
+    received: 'api/caregiver-requests/received',
+    accept: (id: number) => `api/caregiver-requests/${id}/accept`,
+    reject: (id: number) => `api/caregiver-requests/${id}/reject`,
   },
   moods: {
     addMood: 'api/mood-logs/add',
@@ -30,6 +43,21 @@ export const API_ENDPOINTS = {
     getAppointments: 'api/appointments/Get-Appointments',
     updateAppointmentStatus: 'api/appointments/Update-Appointment-Status',
     deleteAppointment: 'api/appointments/delete-appointment'
+  },
+  medicineReminder:{
+    addMedicineReminder: 'api/medicine-reminders',
+    getMedicineReminders: 'api/medicine-reminders',
+    deleteMedicineReminder: 'api/medicine-reminders/delete-medicine-reminder',
+    markTaken: 'api/medicine-reminders/mark-taken',
+    markMissed: 'api/medicine-reminders/mark-missed',
+    events: 'api/medicine-reminders/events',
+     eventsByUser: 'api/medicine-reminders/events-by-user'
+  },
+  ml: {
+    predict: 'api/ml/predict'
+  },
+  dashboard: {
+    logs: 'api/dashboard/logs'
   }
 
 } as const;

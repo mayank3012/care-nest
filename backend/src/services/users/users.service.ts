@@ -16,6 +16,15 @@ export class UsersService {
         return await this.usersRepository.findById(userId);
     }
 
+    async findUserByEmail(email: string) {
+        // Example: Find all users
+        return await this.usersRepository.findSeniorsByEmail(email);
+    }
+
+    async requestCaregiver(requesterId: number, seniorId: number) {
+        return await this.usersRepository.requestCaregiver(requesterId, seniorId);
+    }
+
     async createUser(data: UserDto) {
         // Example: Create a new user
         return this.usersRepository.createUser(data);

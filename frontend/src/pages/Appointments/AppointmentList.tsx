@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Plus, Calendar, Clock, MapPin, FileText, CheckCircle2, XCircle, Trash2Icon } from "lucide-react";
 
@@ -11,10 +11,12 @@ import { callApi } from "../../services/genericApi";
 import { API_ENDPOINTS } from "../../config/config";
 import type { Appointment } from "../../types/appointments";
 import { getDateTime } from "../../lib/utils";
+import { UserContext } from "../../context/user.context";
 
 const AppointmentsList = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const removeAppointmentFromUser = useContext(UserContext)?.removeAppointmentFromUser;
 
   // Mock data - replace with actual data from your backend
   const [appointments, setAppointments] = useState<Appointment[]>([]);
@@ -44,6 +46,9 @@ const AppointmentsList = () => {
             : apt
         )
       );
+      if(removeAppointmentFromUser){
+        removeAppointmentFromUser(appointmentId);
+      }
       toast({
         title: `Appointment ${newStatus}`,
         description: `The appointment has been marked as ${newStatus}.`,
@@ -70,6 +75,9 @@ const AppointmentsList = () => {
           apt.id != appointmentId
         )
       );
+      if(removeAppointmentFromUser){
+        removeAppointmentFromUser(appointmentId);
+      }
       toast({
         title: `Appointment Deleted`,
         description: `The appointment has been deleted successfully.`,

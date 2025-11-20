@@ -19,8 +19,18 @@ export class MoodLogsRepository {
     }
 
     async getUserMoodLogs(userId: number) {
+        // Return mood logs for the last 7 days for the user
+        const now = new Date();
+        const sevenDaysAgo = new Date(now);
+        sevenDaysAgo.setDate(now.getDate() - 7);
+
         return await this.prisma.moodLogs.findMany({
-            where: { userId },
+            where: {
+                userId,
+                logDate: {
+                    gte: sevenDaysAgo,
+                }
+            },
             orderBy: { logDate: 'desc' }
         });
     }

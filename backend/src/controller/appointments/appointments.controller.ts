@@ -11,7 +11,6 @@ export class AppointmentsController {
 
   @Post("Add-Appointment")
   async createAppointment(@Req() req, @Body() data: AppointmentDto) {
-    console.log("Reached here");
     const userId = req.user.sub; // Get user ID from JWT token
     return await this.appointmentsService.createAppointment(userId, data);
   }

@@ -3,13 +3,19 @@ import HeroSection from "../../components/HeroSection";
 import FunctionalityGrid from "../../components/FunctionalityGrid";
 import MoodDialog from "../../components/MoodDialog";
 import { useUser } from "../../context/providers/user.provider";
+import { useNavigate } from "react-router-dom";
 
 const Home = () => {
   const user = useUser() || undefined;
   const [showMoodDialog, setShowMoodDialog] = useState(false);
+  const navigate = useNavigate();
 
   useEffect(() => {
     // Show mood dialog after a short delay to ensure page is loaded
+    if(user?.role === 'caregiver'){ 
+      navigate('/caregiver');
+      return;
+    }
     const timer = setTimeout(() => {
       setShowMoodDialog(true);
     }, 1000);

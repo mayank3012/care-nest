@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+tensorflow==2.12
+scikit-learn
+joblib
+numpy
+pandas
+matplotlib

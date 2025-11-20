@@ -48,110 +48,117 @@ enum ApointmentStatus {
 }
 
 model Users {
-  userId              Int                 @id @default(autoincrement())
-  name                String
-  email               String              @unique
-  mobile              String?
-  role                Role                @default(senior)
-  dateOfBirth         DateTime?
-  gender              Gender?
-  address             String?
-  emergencyContact    String?
-  currentMedications  String?
-  medicalHistory      String?             // brief text field if needed
-  allergies           String?
-  isProfileCompleted  Boolean             @default(false)
+  userId             Int       @id @default(autoincrement())
+  name               String
+  email              String    @unique
+  mobile             String?
+  role               Role      @default(senior)
+  dateOfBirth        DateTime?
+  gender             Gender?
+  address            String?
+  emergencyContact   String?
+  currentMedications String?
+  medicalHistory     String? // brief text field if needed
+  allergies          String?
+  isProfileCompleted Boolean   @default(false)
 
   // Relations
-  caregiverId         Int?
-  caregiver           Users?              @relation("CaregiverToSenior", fields: [caregiverId], references: [userId])
-  seniors             Users[]             @relation("CaregiverToSenior")
+  caregiverId Int?
+  caregiver   Users?  @relation("CaregiverToSenior", fields: [caregiverId], references: [userId])
+  seniors     Users[] @relation("CaregiverToSenior")
 
-  moods               MoodLogs[]
-  games               GamesPlayed[]
-  quizzes             QuizzesTaken[]
-  medicineReminders   MedicineReminders[]
-  appointments        Appointments[]
-  medicalHistories    MedicalHistory[]
-  alerts              Alerts[]
-  predictions         MLPredictions[]
+  moods                  MoodLogs[]
+  games                  GamesPlayed[]
+  quizzes                QuizzesTaken[]
+  medicineReminders      MedicineReminders[]
+  appointments           Appointments[]
+  medicalHistories       MedicalHistory[]
+  alerts                 Alerts[]
+  predictions            MLPredictions[]
+  medicineReminderEvents MedicineReminderEvents[]
+  sentRequests           CaregiverRequests[]      @relation("RequesterToSenior")
+  receivedRequests       CaregiverRequests[]      @relation("SeniorRequests")
 
-  createdAt           DateTime            @default(now())
-  updatedAt           DateTime            @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model MoodLogs {
-  logId         Int      @id @default(autoincrement())
-  logDate       DateTime @default(now())
-  moodLevel     Int
-  feedback      String?
-  sleepHours    Float?   // existing column
-  sleepMinutes  Int?     // optional new column
-  userId        Int
-  user          Users    @relation(fields: [userId], references: [userId])
+  logId        Int      @id @default(autoincrement())
+  logDate      DateTime @default(now())
+  moodLevel    Int
+  feedback     String?
+  sleepHours   Float? // existing column
+  sleepMinutes Int? // optional new column
+  userId       Int
+  user         Users    @relation(fields: [userId], references: [userId])
 
-  createdAt     DateTime @default(now())
+  createdAt DateTime @default(now())
 }
 
 model MedicineReminders {
-  id             Int       @id @default(autoincrement())
-  medicineName   String
-  dosage         String
-  isDaily        Boolean   @default(true)   // true = every day, false = selective days
-  daysOfWeek     Json?                      // e.g. ["Mon", "Wed", "Fri"]
-  dosesPerDay    Int
-  doseTimes      Json                       // e.g. ["08:00", "14:00", "20:00"]
-  startDate      DateTime
-  endDate        DateTime?
-  notes          String?
-  isActive       Boolean   @default(true)
-  userId         Int
-  user           Users     @relation(fields: [userId], references: [userId])
+  id           Int                      @id @default(autoincrement())
+  medicineName String
+  dosage       String
+  isDaily      Boolean                  @default(true) // true = every day, false = selective days
+  daysOfWeek   Json? // e.g. ["Mon", "Wed", "Fri"]
+  dosesPerDay  Int
+  doseTimes    Json // e.g. ["08:00", "14:00", "20:00"]
+  startDate    DateTime
+  endDate      DateTime?
+  notes        String?
+  lastTaken    DateTime?
+  missedCount  Int                      @default(0)
+  lastMissed   DateTime?
+  isActive     Boolean                  @default(true)
+  userId       Int
+  user         Users                    @relation(fields: [userId], references: [userId])
+  events       MedicineReminderEvents[]
 
-  createdAt      DateTime  @default(now())
-  updatedAt      DateTime  @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model GamesPlayed {
-  gameId       Int      @id @default(autoincrement())
-  userId       Int
-  user         Users    @relation(fields: [userId], references: [userId])
-  score        Int
-  durationSec  Int
-  gameType     String
-  playedAt     DateTime @default(now())
+  gameId      Int      @id @default(autoincrement())
+  userId      Int
+  user        Users    @relation(fields: [userId], references: [userId])
+  score       Int
+  durationSec Int
+  gameType    String
+  playedAt    DateTime @default(now())
 
-  createdAt    DateTime @default(now())
+  createdAt DateTime @default(now())
 }
 
 model Appointments {
-  id              Int       @id @default(autoincrement())
-  type            String    // Test / Doctor / Checkup
-  name            String    // Hospital / Doctor / Pathology
+  id              Int               @id @default(autoincrement())
+  type            String // Test / Doctor / Checkup
+  name            String // Hospital / Doctor / Pathology
   appointmentDate DateTime
   address         String?
   description     String?
   reminderTime    DateTime?
   userId          Int
-  user            Users     @relation(fields: [userId], references: [userId])
+  user            Users             @relation(fields: [userId], references: [userId])
   status          ApointmentStatus? @default(scheduled)
 
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model QuizzesTaken {
-  quizId       Int      @id @default(autoincrement())
-  takenAt      DateTime @default(now())
-  totalScore   Int
-  createdAt    DateTime @default(now())
-  userId       Int
-  user         Users    @relation(fields: [userId], references: [userId])
-  answers      QuizAnswers[]
+  quizId     Int           @id @default(autoincrement())
+  takenAt    DateTime      @default(now())
+  totalScore Int
+  createdAt  DateTime      @default(now())
+  userId     Int
+  user       Users         @relation(fields: [userId], references: [userId])
+  answers    QuizAnswers[]
 }
 
 model QuizQuestions {
-  questionId    Int      @id @default(autoincrement())
+  questionId    Int           @id @default(autoincrement())
   questionText  String
   options       Json
   correctAnswer String
@@ -169,32 +176,48 @@ model QuizAnswers {
 }
 
 model MedicalHistory {
-  historyId      Int                 @id @default(autoincrement())
-  conditionName  String
-  notes          String?
-  diagnosisDate  DateTime?
-  createdAt      DateTime            @default(now())
-  userId         Int
-  user           Users               @relation(fields: [userId], references: [userId])
-  documents      MedicalDocuments[]
+  historyId     Int                @id @default(autoincrement())
+  conditionName String
+  notes         String?
+  diagnosisDate DateTime?
+  createdAt     DateTime           @default(now())
+  userId        Int
+  user          Users              @relation(fields: [userId], references: [userId])
+  documents     MedicalDocuments[]
 }
 
 model MedicalDocuments {
-  documentId   Int            @id @default(autoincrement())
-  filePath     String
-  uploadedAt   DateTime       @default(now())
-  historyId    Int
-  history      MedicalHistory @relation(fields: [historyId], references: [historyId])
+  documentId Int            @id @default(autoincrement())
+  filePath   String
+  uploadedAt DateTime       @default(now())
+  historyId  Int
+  history    MedicalHistory @relation(fields: [historyId], references: [historyId])
 }
 
 model Alerts {
-  alertId     Int       @id @default(autoincrement())
-  type        AlertType
-  message     String
-  seen        Boolean   @default(false)
-  createdAt   DateTime  @default(now())
-  userId      Int
-  user        Users     @relation(fields: [userId], references: [userId])
+  alertId   Int       @id @default(autoincrement())
+  type      AlertType
+  message   String
+  seen      Boolean   @default(false)
+  createdAt DateTime  @default(now())
+  userId    Int
+  user      Users     @relation(fields: [userId], references: [userId])
+}
+
+enum RequestStatus {
+  pending
+  accepted
+  rejected
+}
+
+model CaregiverRequests {
+  requestId   Int           @id @default(autoincrement())
+  requesterId Int
+  requester   Users         @relation("RequesterToSenior", fields: [requesterId], references: [userId])
+  seniorId    Int
+  senior      Users         @relation("SeniorRequests", fields: [seniorId], references: [userId])
+  status      RequestStatus @default(pending)
+  createdAt   DateTime      @default(now())
 }
 
 model MLPredictions {
@@ -204,4 +227,22 @@ model MLPredictions {
   createdAt    DateTime  @default(now())
   userId       Int
   user         Users     @relation(fields: [userId], references: [userId])
+}
+
+enum MedicineEventType {
+  taken
+  missed
+}
+
+model MedicineReminderEvents {
+  eventId    Int               @id @default(autoincrement())
+  medicineId Int
+  medicine   MedicineReminders @relation(fields: [medicineId], references: [id])
+  type       MedicineEventType
+  eventAt    DateTime          @default(now())
+  note       String?
+  userId     Int
+  user       Users             @relation(fields: [userId], references: [userId])
+
+  createdAt DateTime @default(now())
 }

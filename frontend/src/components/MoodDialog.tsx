@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "./ui/dialog";
 import { Button } from "./ui/button";
 import { Textarea } from "./ui/textarea";
@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 import { Label } from "./ui/label";
 import { callApi } from "../services/genericApi";
 import { API_ENDPOINTS } from "../config/config";
+import { UserContext } from "../context/user.context";
 
 interface MoodDialogProps {
   isOpen: boolean;
@@ -19,6 +20,7 @@ const MoodDialog = ({ isOpen, onClose }: MoodDialogProps) => {
   const [sleepDetails, setSleepDetails] = useState<{ hours: string; minutes: string }>({ hours: "00", minutes: "00" });
   const { toast } = useToast();
   const [submitting, setSubmitting] = useState(false);
+  const setMoodLog = useContext(UserContext)?.setMoodLog;
 
   const moods = [
     { emoji: "😢", label: "Very Sad", value: "1" },
@@ -58,6 +60,7 @@ const MoodDialog = ({ isOpen, onClose }: MoodDialogProps) => {
         moodDetails
       );
       if (response) {
+        setMoodLog?.(response);
         toast({
           title: "Mood recorded!",
           description: "Thank you for sharing how you're feeling today.",

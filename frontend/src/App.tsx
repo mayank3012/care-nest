@@ -13,6 +13,11 @@ import MedicineReminderFormPage from './pages/Medication/MedicationReminderForm'
 import AppointmentBookingFormPage from './pages/Appointments/AppointmentBookingForm';
 import MedicationsList from './pages/Medication/MedicationsList';
 import AppointmentsList from './pages/Appointments/AppointmentList';
+import Dashboard from './pages/Dashboard/Dashboard';
+import CaregiverHome from './pages/Caregiver/CaregiverHome';
+import SeniorDetails from './pages/Caregiver/SeniorDetails';
+import RequestCaregiver from './pages/Caregiver/RequestCaregiver';
+import Notifications from './pages/Notifications/Notifications';
 
 
 
@@ -37,6 +42,11 @@ export default function App() {
             <Route path="/completeProfile" element={<CompleteProfile />} />
             <Route path="/home" element={<Home />} />
             <Route path="/games" element={<Games />} />
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/caregiver" element={<CaregiverHome />} />
+            <Route path="/caregiver/request" element={<RequestCaregiver />} />
+            <Route path="/caregiver/senior/:id" element={<SeniorDetails />} />
+            <Route path="/notifications" element={<Notifications />} />
             <Route path="/medications" element={<MedicationsList />} />
             <Route path="/medicine-reminder" element={<MedicineReminderFormPage />} />
             <Route path="/appointments" element={<AppointmentsList />} />

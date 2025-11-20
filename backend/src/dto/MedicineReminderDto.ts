@@ -1,4 +1,33 @@
-import { IsBoolean, IsDateString, IsOptional, IsString } from 'class-validator';
+import {
+  IsArray,
+  IsBoolean,
+  IsDateString,
+  IsInt,
+  IsOptional,
+  IsString,
+  Min,
+  ValidateNested,
+  IsIn,
+} from 'class-validator';
+import { Type } from 'class-transformer';
+
+class ScheduleDto {
+  @IsIn(['daily', 'selective'])
+  type: 'daily' | 'selective';
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  days?: string[]; // e.g. ["monday","wednesday"]
+
+  @IsInt()
+  @Min(1)
+  dosesPerDay: number;
+
+  @IsArray()
+  @IsString({ each: true })
+  times: string[]; // e.g. ["08:00","20:00"]
+}
 
 export class MedicineReminderDto {
   @IsString()
@@ -7,8 +36,9 @@ export class MedicineReminderDto {
   @IsString()
   dosage: string;
 
-  @IsString()
-  frequency: string; // e.g., "daily", "twice daily"
+  @ValidateNested()
+  @Type(() => ScheduleDto)
+  schedule: ScheduleDto;
 
   @IsDateString()
   startDate: string;
@@ -19,7 +49,7 @@ export class MedicineReminderDto {
 
   @IsOptional()
   @IsString()
-  instructions?: string;
+  notes?: string;
 
   @IsOptional()
   @IsBoolean()

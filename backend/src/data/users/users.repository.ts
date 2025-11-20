@@ -10,71 +10,99 @@ export class UsersRepository {
         return this.prisma.users.findMany();
     }
 
+    async findSeniorsByEmail(email: string) {
+        // Get the start and end of today in the user's timezone
+        const user = await this.getUser({ email, role: 'senior' });
+
+        if (!user) return null;
+
+        return user;
+    }
+
     async findByEmail(email: string) {
         // Get the start and end of today in the user's timezone
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        const tomorrow = new Date(today);
-        tomorrow.setDate(tomorrow.getDate() + 1);
-
-        const user = await this.prisma.users.findUnique({
-            where: { email },
-            include: {
-                moods: {
-                    where: {
-                        logDate: {
-                            gte: today,
-                            lt: tomorrow
-                        }
-                    }
-                }
-            }
-        });
+        const user = await this.getUser({ email });
 
         if (!user) return null;
 
         // Add isMoodLogged field based on whether there are any mood logs for today
-        return {
-            ...user,
-            isMoodLogged: user.moods.length > 0
-        };
+        return user;
     }
 
     async findById(id: number) {
-        // Get the start and end of today in the user's timezone
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        const tomorrow = new Date(today);
-        tomorrow.setDate(tomorrow.getDate() + 1);
+        // Validate id before using in Prisma query to avoid runtime errors
+        if (typeof id !== 'number' || isNaN(id) || id <= 0) {
+            return null;
+        }
+
+        const user = await this.getUser({ userId: id });
+
+        if (!user) return null;
+
+        // Add isMoodLogged field based on whether there are any mood logs for today
+        return user;
+    }
+
+    async getUser(obj:any){
+        // Include moods for the last 7 days, appointments (scheduled), games, medicines and seniors
+        const now = new Date();
+        const start7 = new Date(now);
+        start7.setHours(0, 0, 0, 0);
+        start7.setDate(start7.getDate() - 6); // last 7 days (including today)
 
         const user = await this.prisma.users.findUnique({
-            where: { userId: id },
+            where: obj,
             include: {
                 moods: {
                     where: {
                         logDate: {
-                            gte: today,
-                            lt: tomorrow
+                            gte: start7,
+                            lte: now
+                        }
+                    },
+                    orderBy: { logDate: 'asc' }
+                },
+                appointments: {
+                    where: {
+                        status :'scheduled'
+                    },
+                    orderBy: { appointmentDate: 'asc' }
+                },
+                games: {
+                    orderBy: { playedAt: 'desc' }
+                },
+                medicineReminders: {
+                    where: {
+                        endDate: {
+                            gte: now,
                         }
                     }
                 },
-                appointments:{
-                    where:{
-                        status:'scheduled'
-                    },
-                    orderBy:{
-                        appointmentDate:"asc"
-                    }                        
-                }
+                seniors: true
             }
         });
 
         if (!user) return null;
 
-        // Add isMoodLogged field based on whether there are any mood logs for today
+        if(user.moods.length === 0) {
+            return {
+                ...user,
+                isMoodLogged: false
+            };
+        }
+        console.log(user.moods);
+        const today = new Date();
+        console.log(today);
+        const isMoodLoggedToday = user.moods.some((m: any) => {
+            const d = new Date(m.logDate);
+            return d.getFullYear() === today.getFullYear() &&
+               d.getMonth() === today.getMonth() &&
+               d.getDate() === today.getDate();
+        });
+        console.log(isMoodLoggedToday);
         return {
             ...user,
-            isMoodLogged: user.moods.length > 0
+            isMoodLogged: isMoodLoggedToday
         };
     }
 
@@ -91,5 +119,28 @@ export class UsersRepository {
             where: { userId },
             data
         });
+    }
+
+    async requestCaregiver(requesterId: number, seniorId: number) {
+        // Create caregiver request record
+        const request = await this.prisma.caregiverRequests.create({
+            data: {
+                requesterId,
+                seniorId,
+            }
+        });
+
+        // Create an alert for the senior notifying about caregiver request
+        const requester = await this.prisma.users.findUnique({ where: { userId: requesterId } });
+        const message = `${requester?.name || 'A user'} has requested to be your caregiver.`;
+        await this.prisma.alerts.create({
+            data: {
+                userId: seniorId,
+                type: 'system',
+                message,
+            }
+        });
+
+        return request;
     }
 }
